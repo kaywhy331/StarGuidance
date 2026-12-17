@@ -4,6 +4,10 @@ StarGuidance is a private tarot consultation in which a cryptographically commit
 
 The reading ritual uses the accepted responsive cosmic Gothic sanctuary, exactly 78 lightweight card backs in a casino-wash field, a gather-and-fan selection gesture, card-specific illustrated faces, a physical 3D card system, ordered accessible reveals, and an authenticated streaming oracle transcript. Hover, keyboard focus, click, or an upward swipe selects each anonymous card and deals it into the next spread position. Whole-reading prose stays hidden until every card is revealed. The spread then remains visible beside a compact window that presents one concise passage at a time; audio advances that same passage and highlights its referenced card. Personalized readings weave only eligible, question-relevant profile traits—and, when explicitly mentioned, a minimized relationship lens—into the direct answer and card interpretations while retaining a labeled audit record; unsupported trajectory, alternate-path, and timing sections remain absent. See [artwork provenance](docs/ARTWORK-PROVENANCE.md) for sources, prompts, rights boundaries, hashes, and performance budgets.
 
+## Local reading room
+
+[Start the private reading room](docs/READING-ROOM.md) to shuffle, cut and deal nine tarot cards for one person. Hear a first impression before asking follow-up questions about that same spread. Optional birth details can add context about temperament. This local preview leaves the hosted experience and production calculation gates unchanged.
+
 ## Workspace
 
 - `apps/web` — Next.js App Router experience and authenticated server boundary.

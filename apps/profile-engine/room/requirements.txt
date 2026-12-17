@@ -1,0 +1,3 @@
+astronomy-engine==2.1.19
+geonamescache==3.0.0
+tzdata==2026.6

@@ -40,5 +40,10 @@ packages = ["profile_engine"]
 mypy_path = "src"
 exclude = ["^build/"]
 
+# The optional local preview libraries ship without Python type stubs.
+[[tool.mypy.overrides]]
+module = ["astronomy", "geonamescache"]
+ignore_missing_imports = true
+
 [tool.setuptools.packages.find]
 where = ["src"]
