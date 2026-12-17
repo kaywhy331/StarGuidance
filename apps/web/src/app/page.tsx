@@ -1,3 +1,5 @@
+import { roomEnabled } from "@/lib/room/enabled";
+import { ReadingRoom } from "./room/reading-room";
 import Link from "next/link";
 import { hasSessionHint } from "./session-hint";
 import { HeroDepth, MotionReveal } from "./site-motion";
@@ -21,6 +23,7 @@ function Brand() {
 
 export default async function HomePage() {
   const signedIn = await hasSessionHint();
+  if (roomEnabled()) return <ReadingRoom signedIn={signedIn} />;
   return (
     <main className="home-shell">
       <nav aria-label="Primary navigation" className="home-nav">

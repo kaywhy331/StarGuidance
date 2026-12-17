@@ -1,0 +1,868 @@
+/* The full-bleed scene stays in the room. Tarot keeps its own sanctuary. */
+body:has(.oracle) .site-footer,
+body:has(.oracle) .site-atmosphere {
+  display: none;
+}
+body:has(.or-dialog[open]) {
+  overflow: hidden;
+}
+.oracle {
+  --champagne: #f1d098;
+  --pearl: #fff7ec;
+  --dim: #cdc1d1;
+  --veil: rgba(27, 17, 36, 0.78);
+  position: relative;
+  isolation: isolate;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background: #0e0813;
+  color: var(--pearl);
+  line-height: 1.55;
+  font-size: 16px;
+}
+.or-scene {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  overflow: hidden;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(13, 7, 21, 0.88),
+      rgba(15, 8, 24, 0.75) 30%,
+      rgba(15, 7, 23, 0.48) 43%,
+      transparent 63%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(10, 5, 17, 0.65),
+      transparent 24%,
+      transparent 77%,
+      rgba(9, 4, 16, 0.34)
+    ),
+    url("/art/oracle-room.webp") 67% 40% / cover no-repeat;
+}
+.or-scene:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 38% 63% at 17% 48%, rgba(72, 35, 85, 0.21), transparent),
+    radial-gradient(ellipse at 50% 48%, transparent 54%, rgba(9, 3, 15, 0.34));
+}
+.or-light {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 73% 69%, #be6bff24, transparent 14%),
+    radial-gradient(circle at 97% 39%, #ffaa6221, transparent 9%);
+  mix-blend-mode: screen;
+  animation: or-pulse 6s ease-in-out infinite alternate;
+}
+.or-dust {
+  position: absolute;
+  inset: 0;
+  mask-image: linear-gradient(
+    90deg,
+    #fff7,
+    transparent 24%,
+    black 49%,
+    transparent 69%,
+    transparent 78%,
+    black
+  );
+}
+.or-dust i {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 100%;
+  background: #ffdeb0;
+  box-shadow: 0 0 7px 1px #f1bd83;
+  animation: or-float 12s linear infinite;
+  opacity: 0.5;
+}
+@keyframes or-float {
+  0% {
+    opacity: 0;
+    transform: translate(0, 40px);
+  }
+  40% {
+    opacity: 0.76;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(22px, -42px);
+  }
+}
+@keyframes or-pulse {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.oracle button,
+.oracle a {
+  color: inherit;
+  cursor: pointer;
+  font-family: inherit;
+  transition:
+    color 0.2s,
+    border-color 0.2s,
+    background-color 0.2s,
+    box-shadow 0.2s,
+    transform 0.2s;
+}
+.oracle button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+.oracle :where(button, a, summary):focus-visible {
+  outline: 2px solid var(--champagne);
+  outline-offset: 5px;
+}
+.oracle button,
+.or-header a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+}
+.oracle svg {
+  flex-shrink: 0;
+}
+.or-header {
+  height: clamp(80px, 11vh, 112px);
+  padding: 0 4.6vw;
+  display: flex;
+  align-items: center;
+  gap: clamp(26px, 3vw, 62px);
+  z-index: 2;
+  font-size: 14px;
+  font-weight: 550;
+  color: #f4edf5;
+  text-shadow: 0 2px 8px #080312;
+}
+.or-header .or-brand {
+  margin-right: auto;
+  color: var(--pearl);
+  font: 600 clamp(27px, 2.25vw, 42px)/1 var(--font-display);
+  letter-spacing: -0.035em;
+  gap: 10px;
+}
+.or-header svg,
+.or-menu svg,
+.or-topics svg,
+.or-tools svg,
+.or-private svg,
+.or-links svg {
+  color: var(--champagne);
+}
+.or-brand svg {
+  width: clamp(40px, 3.5vw, 62px);
+  height: auto;
+}
+.or-header nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(22px, 2.55vw, 54px);
+}
+.or-header nav :is(button, a) {
+  padding: 10px 0;
+}
+.or-header nav :is(button, a):hover,
+.oracle .or-link:hover,
+.or-links :is(button, a):hover,
+.or-entry:hover {
+  color: var(--champagne);
+}
+.or-header .or-sound,
+.oracle .or-full,
+.oracle .or-close {
+  border: 1px solid #edd8bc52;
+  background: rgba(21, 12, 31, 0.52);
+  backdrop-filter: blur(14px);
+  border-radius: 99px;
+}
+.or-header .or-sound {
+  padding: 10px 17px;
+  min-width: 123px;
+  font-size: 13px;
+  font-weight: 550;
+}
+.oracle .or-menu {
+  display: none;
+}
+.oracle .or-full {
+  position: fixed;
+  bottom: 4.6vh;
+  right: 4.6vw;
+  color: #f7e9dc;
+  width: 42px;
+  height: 42px;
+}
+.oracle :is(.or-full, .or-close, .or-sound):hover,
+.or-topics button:hover,
+.or-tools button:hover,
+.or-topics button[aria-pressed="true"] {
+  border-color: #eaca94b5;
+  background-color: rgba(101, 62, 84, 0.48);
+}
+.or-stage {
+  padding: clamp(24px, 4.2vh, 76px) 0 clamp(52px, 8vh, 140px);
+  margin: auto 0;
+  position: relative;
+}
+.or-content {
+  margin-left: clamp(60px, 8.45vw, 200px);
+  width: min(39vw, 550px);
+  animation: or-in 0.6s ease-out both;
+}
+@keyframes or-in {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.or-kicker,
+.oracle .or-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--champagne);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.21em;
+  text-transform: uppercase;
+}
+.or-kicker i {
+  width: 68px;
+  height: 1px;
+  background: linear-gradient(90deg, #e5b576a6, transparent);
+}
+.or-content h1,
+.or-dialog h2 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.037em;
+  color: var(--pearl);
+  line-height: 0.99;
+  outline: none;
+  text-wrap: balance;
+}
+.or-content h1 {
+  font-size: clamp(49px, 5.85vw, 94px);
+  margin: clamp(17px, 2.7vh, 34px) 0 0;
+}
+.or-content em {
+  color: var(--champagne);
+  font-weight: 500;
+  letter-spacing: -0.038em;
+}
+.or-intro {
+  font-size: clamp(16px, 1.25vw, 20px);
+  max-width: 26em;
+  line-height: 1.64;
+  color: var(--dim);
+  margin: clamp(16px, 2.4vh, 31px) 0 clamp(22px, 3.5vh, 41px);
+  font-weight: 450;
+}
+.or-questionbox,
+.or-follow {
+  position: relative;
+}
+.oracle :is(textarea, input) {
+  border: 1px solid rgba(233, 208, 213, 0.31);
+  border-radius: 15px;
+  background: linear-gradient(125deg, rgba(45, 33, 53, 0.72), rgba(32, 22, 42, 0.73));
+  backdrop-filter: blur(16px);
+  font: 450 16px/1.55 var(--font-body);
+  color: var(--pearl);
+  display: block;
+  width: 100%;
+  outline: 0;
+  transition:
+    box-shadow 0.2s,
+    border-color 0.2s;
+  box-shadow: inset 0 1px 4px #150a171a;
+}
+.oracle :is(textarea, input):focus {
+  border-color: #e5c691;
+  box-shadow: 0 0 0 3px #d1a15f22;
+}
+.oracle :is(textarea, input)::placeholder {
+  color: #b8acbe;
+  opacity: 1;
+}
+.oracle textarea {
+  padding: 18px 21px 30px;
+  min-height: 106px;
+  height: clamp(108px, 13vh, 150px);
+  resize: none;
+}
+.or-questionbox span {
+  position: absolute;
+  right: 16px;
+  bottom: 12px;
+  font: 500 12px var(--font-body);
+  font-variant-numeric: tabular-nums;
+  color: #beaec2;
+}
+.or-topics,
+.or-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 15px;
+}
+.or-topics button,
+.or-tools button {
+  border: 1px solid #e5c4cb40;
+  color: #efe4ed;
+  font-size: clamp(13px, 1vw, 15px);
+  font-weight: 500;
+  border-radius: 30px;
+  background: #1e1226a8;
+  padding: 9px clamp(11px, 1.05vw, 19px);
+  gap: 8px;
+}
+.oracle .or-gold {
+  width: 100%;
+  min-height: clamp(54px, 6.6vh, 68px);
+  margin-top: clamp(23px, 3.5vh, 42px);
+  border-radius: 99px;
+  color: #291b1b;
+  background: linear-gradient(108deg, #dfb474, #f7d99d 48%, #e6bb7d);
+  border: 1px solid #f6d399;
+  font-size: 16px;
+  font-weight: 750;
+  letter-spacing: 0.006em;
+  gap: 14px;
+  box-shadow:
+    0 4px 35px #ffb86016,
+    inset 0 1px #fff1ce70;
+}
+.oracle .or-gold:hover {
+  box-shadow:
+    0 4px 36px #f8bd753a,
+    inset 0 1px #fffad6;
+  transform: translateY(-2px);
+}
+.oracle .or-gold:active {
+  transform: translateY(0);
+}
+.or-private {
+  margin: 16px 0 0;
+  color: #bcafc0;
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 500;
+}
+.or-private svg {
+  color: inherit;
+}
+.or-private b {
+  font-weight: 700;
+}
+.oracle .or-alert,
+.or-limit {
+  margin-top: 15px;
+  color: #ffcfb5;
+  line-height: 1.6;
+  font-size: 14px;
+}
+.oracle .or-link {
+  font-size: 12px;
+  letter-spacing: 0.13em;
+}
+.or-birth h1,
+.or-answer h1,
+.or-reveal h1 {
+  font-size: clamp(46px, 4.7vw, 78px);
+  line-height: 1.02;
+}
+.or-birth fieldset,
+.or-row {
+  display: grid;
+  min-width: 0;
+  gap: 19px;
+}
+.or-row {
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+.or-birth label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #f4e8e5;
+  min-width: 0;
+  display: block;
+}
+.or-birth label small {
+  color: #c2b1c6;
+  font-size: 12px;
+  font-weight: 450;
+  margin-left: 4px;
+}
+.or-birth label span {
+  color: var(--champagne);
+}
+.oracle input {
+  height: 53px;
+  min-width: 0;
+  padding: 0 16px;
+  border-radius: 11px;
+  margin-top: 7px;
+  color-scheme: dark;
+}
+.or-place,
+.or-city {
+  position: relative;
+}
+.or-place svg {
+  position: absolute;
+  left: 15px;
+  top: 17px;
+  color: var(--champagne);
+  z-index: 1;
+}
+.or-place input {
+  padding-left: 42px;
+}
+.or-city ul {
+  position: absolute;
+  z-index: 3;
+  bottom: 58px;
+  left: 0;
+  width: 100%;
+  max-height: 215px;
+  overflow-y: auto;
+  background: #211429;
+  border: 1px solid #f5cd835c;
+  border-radius: 12px;
+  box-shadow: 0 10px 35px #08030999;
+}
+.or-city li {
+  font-size: 15px;
+  cursor: pointer;
+  padding: 10px 14px;
+}
+.or-city li:hover,
+.or-city li[aria-selected="true"] {
+  background: #49344a;
+}
+.or-cast > svg {
+  width: 84px;
+  height: 84px;
+  color: var(--champagne);
+  animation: or-spin 6s linear infinite;
+}
+@keyframes or-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.or-cast button {
+  margin-top: 30px;
+}
+.or-answer .or-stage {
+  padding-top: 32px;
+}
+.or-answer .or-content {
+  width: min(42vw, 660px);
+}
+.or-answer .or-scene:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #110b19d9 39%, transparent 64%);
+}
+.or-answer article {
+  overflow-wrap: anywhere;
+}
+.or-answer blockquote {
+  font: italic 500 clamp(24px, 1.9vw, 32px)/1.15 var(--font-display);
+  color: var(--champagne);
+  margin: 20px 0 26px;
+}
+.or-prose p {
+  font-size: clamp(16px, 1.16vw, 20px);
+  line-height: 1.65;
+  margin: 13px 0;
+  color: #f6eef4;
+}
+.or-tools {
+  margin: 25px 0;
+}
+.or-follow input {
+  padding-right: 60px;
+}
+.or-follow button {
+  position: absolute;
+  right: 7px;
+  top: 7px;
+  background: var(--champagne);
+  color: #170c20;
+  border-radius: 100%;
+  width: 39px;
+  height: 39px;
+}
+.or-note {
+  color: var(--dim);
+  font-size: 13px;
+  margin-top: 15px;
+}
+.or-dialog {
+  position: fixed;
+  margin: auto;
+  width: min(500px, 92vw);
+  max-height: 85svh;
+  background: #1b1124;
+  color: var(--pearl);
+  border: 1px solid #e6bf893b;
+  border-radius: 22px;
+  overscroll-behavior: contain;
+  box-shadow: 0 30px 140px #030105c7;
+}
+.or-dialog::backdrop {
+  background: #0a0412a6;
+  backdrop-filter: blur(7px);
+}
+.or-dialog section {
+  padding: 40px 34px;
+}
+.or-dialog h2 {
+  font-size: 42px;
+  margin: 0 34px 24px 0;
+}
+.oracle .or-close {
+  width: 36px;
+  height: 36px;
+  position: absolute;
+  right: 20px;
+  top: 22px;
+}
+.or-guide h3 {
+  color: var(--champagne);
+  font: 600 25px/1.14 var(--font-display);
+  margin: 24px 0 9px;
+}
+.or-guide :is(p, small) {
+  color: #d9cedd;
+  font-size: 15px;
+  margin: 0 0 13px;
+  line-height: 1.65;
+}
+.or-guide small {
+  font-size: 13px;
+}
+.or-guide a,
+.or-guide summary {
+  color: var(--champagne);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.or-guide dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 5px 0;
+}
+.or-guide .or-entry,
+.or-links :is(button, a) {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  text-align: left;
+  gap: 15px;
+  align-items: center;
+  padding: 15px 0;
+  border-top: 1px solid #ddbd8444;
+  overflow-wrap: anywhere;
+}
+.or-guide .or-link {
+  margin-top: 20px;
+}
+@media (min-width: 1750px) {
+  .or-content {
+    margin-left: 11vw;
+    width: min(34vw, 670px);
+  }
+  .or-intro {
+    max-width: 28em;
+  }
+}
+@media (max-height: 800px) and (min-width: 901px) {
+  .or-header {
+    height: 76px;
+  }
+  .or-stage {
+    padding: 18px 0 36px;
+  }
+  .or-question h1 {
+    font-size: min(5.9vw, 9.7vh);
+    margin-top: 17px;
+  }
+  .or-intro {
+    margin: 15px 0 22px;
+    font-size: 16px;
+  }
+  .or-private {
+    margin-top: 13px;
+  }
+  .or-topics {
+    margin-top: 12px;
+  }
+  .oracle .or-gold {
+    margin-top: 21px;
+  }
+}
+@media (max-width: 1150px) {
+  .or-content {
+    width: 44vw;
+    margin-left: 6vw;
+  }
+  .or-topics {
+    gap: 7px;
+  }
+  .or-topics button {
+    font-size: 13px;
+    padding: 9px 12px;
+    gap: 6px;
+  }
+  .or-stage {
+    padding-bottom: 44px;
+  }
+}
+@media (max-width: 980px) {
+  .or-header {
+    gap: 17px;
+  }
+  .or-header nav {
+    gap: 17px;
+    font-size: 13px;
+  }
+  .or-content,
+  .or-answer .or-content {
+    width: 47vw;
+    margin-left: 4.6vw;
+  }
+  .or-scene {
+    background-position: 63% 50%;
+  }
+  .or-topics button {
+    padding: 8px 10px;
+  }
+}
+@media (max-width: 900px) {
+  .or-header .or-menu {
+    display: flex;
+  }
+  .or-header nav {
+    display: none;
+  }
+  .or-scene {
+    background-position: 60% 50%;
+  }
+  .or-content,
+  .or-answer .or-content {
+    width: 50vw;
+  }
+  .or-topics {
+    gap: 6px;
+  }
+  .or-topics button {
+    padding: 9px 8px;
+  }
+  .or-row {
+    gap: 10px;
+  }
+}
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
+  .oracle {
+    background: #100a18;
+    min-height: 100svh;
+  }
+  .or-header {
+    height: 70px;
+    padding: 0 5vw;
+    gap: 16px;
+    position: absolute;
+    top: 0;
+    width: 100%;
+    background: linear-gradient(#0b0513b3, transparent);
+  }
+  .or-header .or-brand {
+    font-size: 26px;
+    gap: 6px;
+  }
+  .or-brand svg {
+    width: 34px;
+  }
+  .or-header nav,
+  .or-sound span,
+  .oracle .or-full {
+    display: none;
+  }
+  .or-header .or-sound {
+    min-width: 0;
+    width: 37px;
+    height: 37px;
+    padding: 0;
+  }
+  .or-header .or-menu {
+    display: flex;
+  }
+  .or-scene {
+    position: absolute;
+    inset: 0 0 auto;
+    height: clamp(350px, 86vw, 620px);
+    background:
+      linear-gradient(180deg, #100a1877, transparent 25%, transparent 53%, #100a18 97%),
+      url("/art/oracle-room.webp") 96% 30% / cover no-repeat;
+  }
+  .or-scene:after,
+  .or-answer .or-scene:before {
+    display: none;
+  }
+  .or-light {
+    background: radial-gradient(circle at 54% 67%, #be6bff55, transparent 20%);
+  }
+  .or-stage {
+    margin: 0 auto;
+    width: min(89.5%, 520px);
+    padding: clamp(276px, 73vw, 510px) 0 34px;
+  }
+  .or-content,
+  .or-answer .or-content {
+    width: 100%;
+    margin: 0;
+  }
+  .or-question .or-kicker {
+    justify-content: center;
+    font-size: 10px;
+    gap: 10px;
+  }
+  .or-question .or-kicker i {
+    display: none;
+  }
+  .or-question h1,
+  .or-birth h1,
+  .or-answer h1 {
+    font-size: clamp(44px, 12.3vw, 64px);
+    margin-top: 14px;
+  }
+  .or-question h1,
+  .or-question .or-intro {
+    text-align: center;
+  }
+  .or-question .or-intro {
+    font-size: 15px;
+    margin: 14px auto 20px;
+    line-height: 1.55;
+    max-width: 345px;
+  }
+  .oracle textarea {
+    font-size: 16px;
+    min-height: 96px;
+    height: 100px;
+    padding: 14px 15px 26px;
+  }
+  .or-topics {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    margin-top: 12px;
+    gap: 5px;
+  }
+  .or-topics button {
+    flex: 1 0 auto;
+    font-size: 12px;
+    padding: 9px 6px;
+    gap: 5px;
+  }
+  .or-topics svg {
+    width: 15px;
+  }
+  .oracle .or-gold {
+    margin-top: 20px;
+    font-size: 15px;
+    height: 54px;
+  }
+  .or-private {
+    font-size: 12px;
+    margin-top: 14px;
+  }
+  .or-birth .or-stage,
+  .or-answer .or-stage {
+    padding-top: clamp(194px, 50vw, 380px);
+  }
+  .or-birth .or-scene,
+  .or-answer .or-scene {
+    box-shadow: none;
+    mask-image: linear-gradient(black 40%, transparent 75%);
+  }
+  .or-intro {
+    font-size: 15px;
+    margin: 13px 0 20px;
+  }
+  .or-birth fieldset {
+    gap: 16px;
+  }
+  .or-row {
+    gap: 11px;
+  }
+  .or-row label {
+    font-size: 13px;
+  }
+  .or-row input {
+    padding: 0 9px;
+  }
+  .or-dialog section {
+    padding: 35px 23px;
+  }
+  .or-dialog h2 {
+    font-size: 34px;
+  }
+  .or-cast {
+    text-align: center;
+  }
+}
+@media (max-width: 375px) {
+  .or-topics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+  .or-header {
+    gap: 10px;
+  }
+  .or-header .or-brand {
+    font-size: 23px;
+  }
+  .or-row label small {
+    font-size: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .oracle * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+html[data-motion="reduced"] .oracle * {
+  animation: none;
+  transition: none;
+}

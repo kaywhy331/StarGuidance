@@ -28,6 +28,8 @@ const BOUNDARY_EXEMPT: Readonly<Record<string, string>> = {
     "starts and ends a Supabase Auth session; it holds no repository and creates no application row",
   "api/health/route.ts":
     "reports configuration names and booleans only, and reads no user-owned table",
+  "api/room/route.ts":
+    "serves a local-only, account-free chart preview and never accesses a user repository",
   "api/guest-readings/route.ts":
     "creates an account-free deterministic reading, stores no user-owned row, and returns only " +
     "an encrypted browser handoff receipt",
