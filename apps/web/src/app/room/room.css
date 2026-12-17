@@ -1,4 +1,4 @@
-/* The full-bleed scene stays in the room. Tarot keeps its own sanctuary. */
+/* Scope the immersive scene to the local reading room. */
 body:has(.oracle) .site-footer,
 body:has(.oracle) .site-atmosphere {
   display: none;
@@ -42,7 +42,7 @@ body:has(.or-dialog[open]) {
       transparent 77%,
       rgba(9, 4, 16, 0.34)
     ),
-    url("/art/oracle-room.webp") 67% 40% / cover no-repeat;
+    url("/art/room-reader.webp") 67% 40% / cover no-repeat;
 }
 .or-scene:after {
   content: "";
@@ -156,9 +156,6 @@ body:has(.or-dialog[open]) {
 }
 .or-header svg,
 .or-menu svg,
-.or-topics svg,
-.or-tools svg,
-.or-private svg,
 .or-links svg {
   color: var(--champagne);
 }
@@ -205,12 +202,8 @@ body:has(.or-dialog[open]) {
   width: 42px;
   height: 42px;
 }
-.oracle :is(.or-full, .or-close, .or-sound):hover,
-.or-topics button:hover,
-.or-tools button:hover,
-.or-topics button[aria-pressed="true"] {
-  border-color: #eaca94b5;
-  background-color: rgba(101, 62, 84, 0.48);
+.oracle :is(.or-full, .or-close, .or-sound):hover {
+  border-color: var(--champagne);
 }
 .or-stage {
   padding: clamp(24px, 4.2vh, 76px) 0 clamp(52px, 8vh, 140px);
@@ -275,11 +268,10 @@ body:has(.or-dialog[open]) {
   margin: clamp(16px, 2.4vh, 31px) 0 clamp(22px, 3.5vh, 41px);
   font-weight: 450;
 }
-.or-questionbox,
-.or-follow {
+.or-follow > div {
   position: relative;
 }
-.oracle :is(textarea, input) {
+.oracle input {
   border: 1px solid rgba(233, 208, 213, 0.31);
   border-radius: 15px;
   background: linear-gradient(125deg, rgba(45, 33, 53, 0.72), rgba(32, 22, 42, 0.73));
@@ -294,47 +286,15 @@ body:has(.or-dialog[open]) {
     border-color 0.2s;
   box-shadow: inset 0 1px 4px #150a171a;
 }
-.oracle :is(textarea, input):focus {
+.oracle input:focus {
   border-color: #e5c691;
   box-shadow: 0 0 0 3px #d1a15f22;
 }
-.oracle :is(textarea, input)::placeholder {
+.oracle input::placeholder {
   color: #b8acbe;
   opacity: 1;
 }
-.oracle textarea {
-  padding: 18px 21px 30px;
-  min-height: 106px;
-  height: clamp(108px, 13vh, 150px);
-  resize: none;
-}
-.or-questionbox span {
-  position: absolute;
-  right: 16px;
-  bottom: 12px;
-  font: 500 12px var(--font-body);
-  font-variant-numeric: tabular-nums;
-  color: #beaec2;
-}
-.or-topics,
-.or-tools {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 9px;
-  margin-top: 15px;
-}
-.or-topics button,
-.or-tools button {
-  border: 1px solid #e5c4cb40;
-  color: #efe4ed;
-  font-size: clamp(13px, 1vw, 15px);
-  font-weight: 500;
-  border-radius: 30px;
-  background: #1e1226a8;
-  padding: 9px clamp(11px, 1.05vw, 19px);
-  gap: 8px;
-}
+
 .oracle .or-gold {
   width: 100%;
   min-height: clamp(54px, 6.6vh, 68px);
@@ -387,12 +347,7 @@ body:has(.or-dialog[open]) {
   font-size: 12px;
   letter-spacing: 0.13em;
 }
-.or-birth h1,
-.or-answer h1,
-.or-reveal h1 {
-  font-size: clamp(46px, 4.7vw, 78px);
-  line-height: 1.02;
-}
+
 .or-birth fieldset,
 .or-row {
   display: grid;
@@ -463,53 +418,12 @@ body:has(.or-dialog[open]) {
 .or-city li[aria-selected="true"] {
   background: #49344a;
 }
-.or-cast > svg {
-  width: 84px;
-  height: 84px;
-  color: var(--champagne);
-  animation: or-spin 6s linear infinite;
-}
-@keyframes or-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-.or-cast button {
-  margin-top: 30px;
-}
-.or-answer .or-stage {
-  padding-top: 32px;
-}
-.or-answer .or-content {
-  width: min(42vw, 660px);
-}
-.or-answer .or-scene:before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, #110b19d9 39%, transparent 64%);
-}
-.or-answer article {
-  overflow-wrap: anywhere;
-}
-.or-answer blockquote {
-  font: italic 500 clamp(24px, 1.9vw, 32px)/1.15 var(--font-display);
-  color: var(--champagne);
-  margin: 20px 0 26px;
-}
-.or-prose p {
-  font-size: clamp(16px, 1.16vw, 20px);
-  line-height: 1.65;
-  margin: 13px 0;
-  color: #f6eef4;
-}
-.or-tools {
-  margin: 25px 0;
-}
-.or-follow input {
+.oracle .or-follow input {
   padding-right: 60px;
+  backdrop-filter: none;
+  background-color: #24192f;
 }
-.or-follow button {
+.oracle .or-follow button {
   position: absolute;
   right: 7px;
   top: 7px;
@@ -518,11 +432,6 @@ body:has(.or-dialog[open]) {
   border-radius: 100%;
   width: 39px;
   height: 39px;
-}
-.or-note {
-  color: var(--dim);
-  font-size: 13px;
-  margin-top: 15px;
 }
 .or-dialog {
   position: fixed;
@@ -612,7 +521,7 @@ body:has(.or-dialog[open]) {
   .or-stage {
     padding: 18px 0 36px;
   }
-  .or-question h1 {
+  .tr-intro h1 {
     font-size: min(5.9vw, 9.7vh);
     margin-top: 17px;
   }
@@ -623,9 +532,6 @@ body:has(.or-dialog[open]) {
   .or-private {
     margin-top: 13px;
   }
-  .or-topics {
-    margin-top: 12px;
-  }
   .oracle .or-gold {
     margin-top: 21px;
   }
@@ -635,14 +541,7 @@ body:has(.or-dialog[open]) {
     width: 44vw;
     margin-left: 6vw;
   }
-  .or-topics {
-    gap: 7px;
-  }
-  .or-topics button {
-    font-size: 13px;
-    padding: 9px 12px;
-    gap: 6px;
-  }
+
   .or-stage {
     padding-bottom: 44px;
   }
@@ -655,16 +554,12 @@ body:has(.or-dialog[open]) {
     gap: 17px;
     font-size: 13px;
   }
-  .or-content,
-  .or-answer .or-content {
+  .or-content {
     width: 47vw;
     margin-left: 4.6vw;
   }
   .or-scene {
     background-position: 63% 50%;
-  }
-  .or-topics button {
-    padding: 8px 10px;
   }
 }
 @media (max-width: 900px) {
@@ -677,16 +572,10 @@ body:has(.or-dialog[open]) {
   .or-scene {
     background-position: 60% 50%;
   }
-  .or-content,
-  .or-answer .or-content {
+  .or-content {
     width: 50vw;
   }
-  .or-topics {
-    gap: 6px;
-  }
-  .or-topics button {
-    padding: 9px 8px;
-  }
+
   .or-row {
     gap: 10px;
   }
@@ -732,10 +621,9 @@ body:has(.or-dialog[open]) {
     height: clamp(350px, 86vw, 620px);
     background:
       linear-gradient(180deg, #100a1877, transparent 25%, transparent 53%, #100a18 97%),
-      url("/art/oracle-room.webp") 96% 30% / cover no-repeat;
+      url("/art/room-reader.webp") 96% 30% / cover no-repeat;
   }
-  .or-scene:after,
-  .or-answer .or-scene:before {
+  .or-scene:after {
     display: none;
   }
   .or-light {
@@ -746,56 +634,33 @@ body:has(.or-dialog[open]) {
     width: min(89.5%, 520px);
     padding: clamp(276px, 73vw, 510px) 0 34px;
   }
-  .or-content,
-  .or-answer .or-content {
+  .or-content {
     width: 100%;
     margin: 0;
   }
-  .or-question .or-kicker {
+  .tr-intro .or-kicker {
     justify-content: center;
     font-size: 10px;
     gap: 10px;
   }
-  .or-question .or-kicker i {
+  .tr-intro .or-kicker i {
     display: none;
   }
-  .or-question h1,
-  .or-birth h1,
-  .or-answer h1 {
+  .tr-intro h1 {
     font-size: clamp(44px, 12.3vw, 64px);
     margin-top: 14px;
   }
-  .or-question h1,
-  .or-question .or-intro {
+  .tr-intro h1,
+  .tr-intro .or-intro {
     text-align: center;
   }
-  .or-question .or-intro {
+  .tr-intro .or-intro {
     font-size: 15px;
     margin: 14px auto 20px;
     line-height: 1.55;
     max-width: 345px;
   }
-  .oracle textarea {
-    font-size: 16px;
-    min-height: 96px;
-    height: 100px;
-    padding: 14px 15px 26px;
-  }
-  .or-topics {
-    flex-wrap: nowrap;
-    justify-content: space-between;
-    margin-top: 12px;
-    gap: 5px;
-  }
-  .or-topics button {
-    flex: 1 0 auto;
-    font-size: 12px;
-    padding: 9px 6px;
-    gap: 5px;
-  }
-  .or-topics svg {
-    width: 15px;
-  }
+
   .oracle .or-gold {
     margin-top: 20px;
     font-size: 15px;
@@ -804,15 +669,6 @@ body:has(.or-dialog[open]) {
   .or-private {
     font-size: 12px;
     margin-top: 14px;
-  }
-  .or-birth .or-stage,
-  .or-answer .or-stage {
-    padding-top: clamp(194px, 50vw, 380px);
-  }
-  .or-birth .or-scene,
-  .or-answer .or-scene {
-    box-shadow: none;
-    mask-image: linear-gradient(black 40%, transparent 75%);
   }
   .or-intro {
     font-size: 15px;
@@ -836,16 +692,8 @@ body:has(.or-dialog[open]) {
   .or-dialog h2 {
     font-size: 34px;
   }
-  .or-cast {
-    text-align: center;
-  }
 }
 @media (max-width: 375px) {
-  .or-topics {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 7px;
-  }
   .or-header {
     gap: 10px;
   }
@@ -865,4 +713,517 @@ body:has(.or-dialog[open]) {
 html[data-motion="reduced"] .oracle * {
   animation: none;
   transition: none;
+}
+
+.tr-who {
+  display: flex;
+  border-radius: 99px;
+  padding: 4px;
+  border: 1px solid #efd1b53b;
+  background: #170f1fbb;
+  width: max-content;
+}
+.tr-who button {
+  font: 600 14px var(--font-body);
+  padding: 9px 21px;
+  border-radius: 99px;
+  color: var(--dim);
+}
+.tr-who [aria-pressed="true"] {
+  color: #ffe1ac;
+  background: #553c47;
+  box-shadow:
+    inset 0 0 0 1px #ffddad40,
+    0 2px 8px #0b04183b;
+}
+.oracle .tr-more {
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--champagne);
+  justify-self: start;
+  text-align: left;
+}
+.tr-more span {
+  font-size: 22px;
+  line-height: 1;
+}
+.tr-extra:not([hidden]) {
+  display: grid;
+  gap: 16px;
+}
+.or-birth .tr-consent {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.oracle .tr-consent input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  padding: 0;
+  flex-shrink: 0;
+  appearance: auto;
+  accent-color: var(--champagne);
+}
+.or-entry small {
+  display: block;
+  margin: 4px 0 0;
+  color: var(--dim);
+}
+.tr-room .or-scene {
+  position: fixed;
+  inset: 0;
+  height: auto;
+  background:
+    linear-gradient(180deg, #0c0614dc, transparent 19%, transparent 86%, #0c041650),
+    linear-gradient(90deg, transparent 28%, #0e08137a 53%, #0f0717d1 100%),
+    url("/art/room-table.webp") center / 100% 100% no-repeat;
+}
+.tr-room .or-light {
+  background: radial-gradient(ellipse at 9% 18%, #ffc47648, transparent 13%);
+}
+.tr-table {
+  margin: auto 0;
+  padding: 2vh 5vw 6vh 0;
+  display: grid;
+  grid-template-columns: 54vw 1fr;
+  align-items: center;
+  isolation: isolate;
+}
+.tr-surface {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+}
+.tr-fan {
+  width: 98%;
+  position: relative;
+  height: min(33vw, 57vh, 570px);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.oracle button.tr-fan:disabled,
+.oracle button.tr-card:disabled {
+  opacity: 1;
+}
+.tr-fan span {
+  width: min(9.4vw, 17.6vh, 168px);
+  aspect-ratio: 2/3;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-origin: 50% 175%;
+  transform: translate(-50%, -80%) rotate(var(--angle)) translateX(calc(var(--split) * 11%));
+  transition: transform 0.5s cubic-bezier(0.27, 0.73, 0.31, 1.2);
+}
+.tr-back,
+.tr-face,
+.tr-face span,
+.tr-flipper,
+.tr-slot > span,
+.tr-slot .tr-card {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  border-radius: 6%;
+  display: block;
+}
+.tr-back,
+.tr-face,
+.tr-face span,
+.tr-zoom {
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+.tr-back,
+.tr-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background-color: #21192f;
+  box-shadow:
+    0 4px 17px #05030ada,
+    0 0 0 1px #ebbf78a6;
+}
+.tr-back {
+  background-image: url("/art/tarot/v2/celestial-gothic-back-v1.webp");
+}
+.tr-fan .tr-back {
+  transition: transform 0.32s;
+  box-shadow:
+    0 2px 12px #000d,
+    0 0 0 1px #e5ca9caa;
+}
+.tr-fan:not(:disabled):hover span:hover .tr-back {
+  transform: translateY(-9%);
+}
+.tr-fan.tr-mix span {
+  animation: tr-shuffle 1.1s cubic-bezier(0.4, 0, 0.25, 1) calc(var(--i) * 7ms) both;
+}
+@keyframes tr-shuffle {
+  25% {
+    transform: translate(-50%, -50%) rotate(-3deg);
+  }
+  46% {
+    transform: translate(-50%, -50%) translateX(calc(var(--side) * 100%))
+      rotate(calc(var(--side) * 23deg));
+  }
+  64% {
+    transform: translate(-50%, -50%) translateX(calc(var(--side) * 32%))
+      rotate(calc(var(--side) * -12deg));
+  }
+  78% {
+    transform: translate(-50%, -50%);
+  }
+}
+.tr-grid {
+  width: min(40vw, 50vh, 570px);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: min(1.65vh, 1.2vw);
+}
+.tr-slot {
+  position: relative;
+  aspect-ratio: 2/3;
+  border-radius: 6%;
+  background: #1a0a1570;
+  box-shadow: inset 0 0 0 1px #ffe9b248;
+}
+.tr-slot > span {
+  display: grid;
+  place-items: center;
+  font: 500 26px var(--font-display);
+  color: #efd196a6;
+}
+.tr-slot .tr-card {
+  perspective: 880px;
+  animation: tr-lay 0.46s both;
+}
+.tr-talk .tr-card {
+  animation: none;
+}
+.oracle button.tr-card:disabled {
+  cursor: default;
+}
+@keyframes tr-lay {
+  from {
+    transform: translate3d(-80%, 50%, 0) rotate(-24deg) scale(0.84);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.tr-flipper {
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.17, 0.72, 0.35, 1);
+}
+.tr-face,
+.tr-up .tr-flipper {
+  transform: rotateY(180deg);
+}
+.tr-focus .tr-face,
+.tr-next .tr-back {
+  box-shadow:
+    0 0 0 2px #fce1a8,
+    0 0 26px #ffbc4fb8,
+    0 4px 25px #0c0313;
+}
+.tr-next .tr-back {
+  animation: tr-beacon 1.55s ease-in-out infinite alternate;
+}
+@keyframes tr-beacon {
+  from {
+    box-shadow:
+      0 0 0 1px #e7ce9d,
+      0 0 14px #f9c1636b;
+  }
+}
+.tr-next:hover .tr-flipper {
+  transform: rotateY(17deg);
+}
+.tr-up:hover .tr-flipper {
+  transform: rotateY(180deg) translateY(-4%);
+}
+.tr-zoom {
+  width: min(100%, 40svh);
+  aspect-ratio: 2/3;
+  margin: 0 auto;
+  border-radius: 6%;
+}
+.tr-side {
+  scroll-margin-top: 22px;
+  width: min(100%, 510px);
+  margin: 0 0 0 min(1vw, 18px);
+  overflow-wrap: anywhere;
+  animation: or-in 0.55s both;
+}
+.tr-reader {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  margin-bottom: clamp(20px, 3.8vh, 48px);
+}
+.tr-reader i {
+  flex: none;
+  width: 64px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: url("/art/room-reader.webp") 80% 13% / 420% auto;
+  box-shadow:
+    0 0 0 3px #16091c,
+    0 0 0 4px #e5c58a88;
+}
+.tr-reader .or-kicker {
+  display: block;
+  font-size: 11px;
+}
+.tr-reader span {
+  display: block;
+  text-transform: none;
+  color: #eee4db;
+  letter-spacing: 0;
+  font: 500 25px/1.2 var(--font-display);
+  margin-top: 4px;
+}
+.tr-side h1,
+.tr-side .tr-quoted {
+  font: 500 clamp(48px, 4.7vw, 84px)/1.05 var(--font-display);
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.tr-side p {
+  font-size: clamp(17px, 1.27vw, 21px);
+  margin-top: 20px;
+  color: #e6dfe8;
+  line-height: 1.65;
+}
+.tr-cut {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin: 28px 0 12px;
+  color: var(--champagne);
+  font-size: 14px;
+  font-weight: 600;
+}
+.oracle .tr-cut input {
+  margin: 9px 0 0;
+  height: 26px;
+  appearance: auto;
+  accent-color: var(--champagne);
+  background: none;
+  padding: 0;
+  box-shadow: none;
+  cursor: grab;
+}
+.tr-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px clamp(14px, 2vw, 38px);
+  justify-content: space-between;
+  margin-top: 20px;
+}
+.tr-actions button,
+.oracle .tr-quiet {
+  font-size: 14px;
+  color: var(--champagne);
+  min-height: 38px;
+  font-weight: 600;
+}
+.oracle .tr-quiet {
+  display: flex;
+  margin: 18px auto 0;
+}
+.oracle :is(.tr-actions, .tr-who) button:hover,
+.oracle :is(.tr-more, .tr-quiet):hover {
+  color: white;
+}
+.tr-talk .tr-reader {
+  margin-bottom: clamp(18px, 2.8vh, 38px);
+}
+.tr-prose {
+  animation: or-in 0.5s ease-out both;
+}
+.tr-prose h1 {
+  font-size: clamp(38px, 3.35vw, 58px);
+}
+.tr-prose .tr-quoted {
+  color: #f8d697;
+  font-size: clamp(26px, 2.35vw, 38px);
+  font-style: italic;
+  letter-spacing: -0.01em;
+}
+.tr-prose p {
+  font-size: clamp(16px, 1.19vw, 19px);
+  margin-top: 15px;
+  line-height: 1.65;
+}
+.tr-prose p:first-of-type {
+  color: var(--pearl);
+  font-weight: 500;
+}
+.tr-talk .tr-actions {
+  margin-top: 14px;
+  justify-content: flex-start;
+  gap: 18px;
+}
+.tr-pager {
+  margin-left: auto;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--dim);
+  font-size: 13px;
+}
+.tr-pager button {
+  width: 32px;
+}
+.oracle .tr-pager button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.or-follow {
+  border-top: 1px solid #ecc69444;
+  padding-top: 21px;
+  margin-top: 15px;
+}
+.or-follow label {
+  font-weight: 600;
+  font-size: 15px;
+}
+.or-follow > div {
+  margin-top: 10px;
+}
+.tr-side > small {
+  display: block;
+  margin-top: 12px;
+  color: #c8b9cc;
+  font-size: 12px;
+}
+@media (max-width: 980px) {
+  .tr-table {
+    grid-template-columns: 51vw 1fr;
+  }
+  .tr-grid {
+    width: min(42vw, 51vh);
+  }
+  .tr-side {
+    margin: 0;
+  }
+  .tr-side p {
+    font-size: 16px;
+  }
+  .tr-fan span {
+    width: 8.9vw;
+  }
+  .tr-talk .tr-actions {
+    gap: 10px;
+  }
+}
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
+  .tr-intro h1 br {
+    display: none;
+  }
+  .tr-who {
+    margin: 0 auto;
+  }
+  .tr-intro .tr-more {
+    font-size: 13px;
+  }
+  .tr-intro .or-private {
+    font-size: 11px;
+    text-align: center;
+  }
+  .tr-room .or-scene {
+    background:
+      linear-gradient(#0e071499, transparent 17%, transparent 29%, #100916ed 54%, #100916 73%),
+      url("/art/room-table.webp") 0 0 / 186% max(420px, 112vw) no-repeat;
+  }
+  .tr-table {
+    width: min(90%, 510px);
+    grid-template-columns: 100%;
+    padding: 80px 0 32px;
+    margin: 0 auto;
+    gap: 26px;
+  }
+  .tr-grid {
+    width: min(72vw, 30svh, 340px);
+    gap: 8px;
+  }
+  .tr-fan {
+    height: min(73vw, 410px);
+    width: 100%;
+  }
+  .tr-fan span {
+    width: min(16.6vw, 92px);
+  }
+  .tr-reader,
+  .tr-talk .tr-reader {
+    gap: 12px;
+    margin: 0 0 19px 3px;
+  }
+  .tr-reader i {
+    width: 46px;
+  }
+  .tr-reader .or-kicker {
+    font-size: 9px;
+  }
+  .tr-reader span {
+    font-size: 21px;
+  }
+  .tr-side h1 {
+    font-size: 43px;
+  }
+  .tr-side p {
+    margin-top: 13px;
+    line-height: 1.55;
+  }
+  .tr-actions,
+  .tr-talk .tr-actions {
+    margin-top: 12px;
+  }
+  .tr-actions button {
+    font-size: 13px;
+  }
+  .tr-cut {
+    margin: 20px 0 4px;
+  }
+  .tr-prose h1 {
+    font-size: 36px;
+  }
+  .tr-prose p {
+    font-size: 15px;
+  }
+  .tr-pager {
+    gap: 1px;
+  }
+  .or-follow {
+    padding-top: 16px;
+    margin-top: 12px;
+  }
+  .tr-side > small {
+    font-size: 11px;
+  }
+}
+@media (max-width: 395px) {
+  .tr-intro .or-row label small {
+    font-size: 10px;
+  }
+  .tr-intro .or-row input {
+    font-size: 15px;
+    padding: 0 7px;
+  }
+  .tr-intro h1 {
+    font-size: 10.7vw;
+  }
+  .tr-who button {
+    font-size: 13px;
+    padding: 9px 17px;
+  }
 }

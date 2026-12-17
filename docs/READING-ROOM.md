@@ -1,6 +1,6 @@
 # Private reading room
 
-This local preview adds a question-led reading to StarGuidance. Visitors can ask about a decision, a relationship, work or another concern. The chart provides a way to reflect on what to do and when to check in. Its symbolism cannot establish facts about another person or guarantee an outcome.
+In this local preview the visitor chooses one person, handles the deck and hears the reader’s first impression before asking a question. The same nine cards guide the whole conversation. A birthday is optional. This is a symbolic reading for reflection. It cannot establish someone’s private thoughts or guarantee an outcome.
 
 ## Run the preview
 
@@ -21,22 +21,31 @@ The launcher explicitly selects the existing local runtime and sets `STARGUIDANC
 
 ## Experience and data
 
-1. Type a question or edit a suggested one. The existing StarGuidance safety classifier handles sensitive requests before the form appears.
-2. Enter a birthday from 1900 onward. Full birth name, time and city are optional for this guest experience. Pick the city from local search results. Birth time is the clock time on the birth record. The service handles historical offsets. Repeated or skipped times, unresolved zones and missing details omit the natal calculations.
-3. Read the interpretation and open **Your chart** to see the inputs behind it. The ambient soundtrack starts only on request. **Listen** appears when the browser advertises an English voice available on the device.
-4. Ask a follow-up about timing, a next step or an alternative. The session reuses the calculated chart and the initial question as context. **My readings** reopens earlier answers. Clearing the list, leaving the room or reloading discards the in-memory journal. **Tarot reading** opens the separate existing experience.
+1. Choose **Someone else** or **Myself**. A first name or nickname is enough for a reading about someone else. Only share their birth details with permission. A birthday from 1900 onward enables the date-based systems. Birth name, local time and city are optional. Pick the city from the search results. Unresolved, repeated or skipped local times omit the natal calculations.
+2. Select **Take a seat**. Tap or swipe the deck to shuffle. Shuffle again if you like. Move the slider to cut the deck. Deal by hand or all at once and turn over nine cards in three rows. Open a face-up card to see the illustration at full size.
+3. Read **What I notice first**. The reader starts in the middle row, looks for a repeated suit or a change from the earlier row, and gives a short impression of the person’s current situation. The cards in focus glow. Ambient sound is optional. **Listen** uses an English voice when the browser provides one locally.
+4. Ask a question, then try a follow-up such as “Why do you say that?” or “What should I do?” Use the arrows to look back. **Birth notes** shows the supporting calculations when provided. **New reading** opens a separate sitting for another person. **My readings** restores each person’s original spread, orientations and answers until you clear the list, reload or leave.
 
-The browser sends the question to a local preflight check and sends birth details separately to the local calculation service through Next. The service caches only the public city index. The response contains derived values, with no name, birth date, birth time or city ID. The guest room writes no profile or reading rows. No raw data enters the tarot draw, an AI prompt, product telemetry or a URL.
+## Draw and privacy
 
-## Calculation conventions for preview v1
+The local Next server commits a fresh seed before the first shuffle. The visitor’s last shuffle supplies a browser nonce. The first deal combines it with the chosen cut and the server seed through the existing committed draw in the tarot domain. This uses the 78-card deck, the nine-card matrix and reversals. Repeating that deal returns the original result, even with a changed cut. The local server caps this anonymous, in-memory draw cache at 256 entries and expires entries after an hour. Restarting the process also clears it. A displayed reading continues in the browser without consulting the cache.
+
+Only the anonymous commitment and shuffle parameters enter the deal endpoint. The browser separately sends a question to the local safety check and any supplied birth details to the local Python calculation service through Next. The nickname stays in the browser. The chart response omits name, birth date, local time and city ID. This room writes no profile or reading rows and sends no content to an external model, product telemetry or a geocoder.
+
+## How the reader responds
+
+The preview uses hand-written English rules. Each upright and reversed card has a short interpretation and a directional value. The question selects a pair of positions. Those cards carry extra weight alongside the present or future row. The result selects a conditional answer and a brief explanation of the combination. Follow-ups can use the previous topic. Unrecognized questions can receive a general answer. The rules cannot understand all phrasing, and similar questions may repeat.
+
+Birth information only supplies secondary context. When at least two available profile signals fit the reading, a single observation about temperament may appear. These associations are editorial choices. For a timing question, a lunar crossing or phase can suggest a day for reflection. The calculation does not establish when an event will happen.
+
+## Calculation conventions
 
 - The existing profile service modules provide Pythagorean numerology, fixed-boundary Nine Star Ki and Dreamspell. See [profile calculations](PROFILE-CALCULATIONS.md). Personal Year uses the current UTC year and the same component reduction as Life Path. The name numbers are shown only when supported.
 - [GeoNames](https://www.geonames.org/) data via geonamescache 3.0.0 supplies city centers and IANA identifiers. The preview normalizes labels for search and uses the 5,000 population dataset. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) applies to the data. Python zoneinfo uses available system time zones or the pinned tzdata fallback. Small settlements and historical boundaries may need further verification.
 - [Astronomy Engine](https://github.com/cosinekitty/astronomy/blob/master/source/python/README.md) 2.1.19 provides tropical geocentric longitudes and local horizon rotations. The Ascendant is the eastern horizon intersection and the Midheaven is the upper meridian intersection. Angularity here means ecliptic distance to the closest of four angles, with a 5° inclusion threshold. Geographic lines and house systems remain outside this preview.
 - BaZi uses the Gregorian local civil day, midnight rollover and no equation-of-time correction. At 23:00 the hour stem uses the following day. The year begins at solar longitude 315° and solar months advance by 30°. The day count uses [7 January 2000](https://pillarwise.io/bazi-chart/2000/01/07) as a Jia Zi reference. Local checks cover this example and a solar-term crossing. These checks do not certify any system for production.
-- The interpreter uses written rules for English topics, with a general reading when it finds no specific match. Personal Year selects an active or slower outlook. The topic selects a natal point. Life Path or Soul Urge, the relevant placement, close angles, the Ki phase and BaZi Day Master inform the interpretation. Dreamspell supplies a reflection prompt. The engine searches for the next lunar crossing of the selected point or gives the next quarter phase when natal timing is unavailable. Dates are shown in the browser’s current time zone. These are prompts for observation. They do not predict the date of an event.
 
-The [original illustration](../apps/web/public/art/oracle-room.webp) was generated for this project with OpenAI image generation. The brief specified a candlelit reader with an illuminated glass sphere, violet velvet and a Gothic window, with negative space on the left. The WebP is 1672 × 941, SHA-256 `898798549729adb13a7adaddebd34f051402a147fbf80bcfcf29fc19ca6e91fb`. All ambient tones are synthesized in the browser.
+The [reader](../apps/web/public/art/room-reader.webp) and [table](../apps/web/public/art/room-table.webp) were generated for this project with OpenAI image generation. The illustrations use candlelight, dark velvet and an astrological dial. The playable deck uses the project’s existing card art. Ambient tones are synthesized in the browser.
 
 ## Verification
 

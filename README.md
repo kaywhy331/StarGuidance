@@ -6,7 +6,7 @@ The reading ritual uses the accepted responsive cosmic Gothic sanctuary, exactly
 
 ## Local reading room
 
-[Start the private reading room](docs/READING-ROOM.md) to explore a question through a birth chart, six symbolic traditions and upcoming lunar crossings. This opt-in local preview leaves the hosted experience and production calculation gates unchanged.
+[Start the private reading room](docs/READING-ROOM.md) to shuffle, cut and deal nine tarot cards for one person. Hear a first impression before asking follow-up questions about that same spread. Optional birth details can add context about temperament. This local preview leaves the hosted experience and production calculation gates unchanged.
 
 ## Workspace
 

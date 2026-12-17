@@ -1,422 +1,506 @@
-import type { Chart } from "./schema";
+import { named, signal } from "./signals";
+import type { Card, Passage, Person, Sitting } from "./types";
 
-// One situation per question, with two possible developments and observable evidence.
-type Situation = {
-  match: RegExp;
-  title: string;
-  opening: string;
-  pause: string;
-  action: string;
-  signal: string;
-  planet: keyof NonNullable<Chart["natal"]>["contacts"];
-};
-const situations: Situation[] = [
-  {
-    match: /\b(ex|come back|rekindle|reconcil\w*|reconnect\w*|break ?up|back together)\b/i,
-    title: "A second chance",
-    planet: "Venus",
-    opening:
-      "There may be room for a new conversation with someone from your past. A return is only promising if the old pattern changes.",
-    pause:
-      "A familiar feeling may return before the relationship is ready. I’d wait for a change you can see.",
-    action:
-      "Name one thing that would need to change before you would try again. If contact is welcome, ask how it would work this time.",
-    signal: "a specific change they keep up even after the first warm exchange",
-  },
-  {
-    match:
-      /\b(single|meet (?:someone|somebody|my)|find (?:true |my |a )?love|soul ?mate|dating|new love)\b/i,
-    title: "An unexpected introduction",
-    planet: "Venus",
-    opening:
-      "Your best opening for a new connection may be just outside your usual circle. A casual invitation could lead to a second, more personal conversation.",
-    pause:
-      "I’d look for a slow beginning. Someone you meet more than once may stand out after the initial rush of introductions fades.",
-    action:
-      "Pick one place you’d genuinely enjoy going back to and visit twice. Give someone you like a small opening to continue the conversation.",
-    signal: "curiosity that goes both ways and a concrete suggestion to meet again",
-  },
-  {
-    match: /\b(marr\w*|commit\w*|wedding|engag\w*)\b/i,
-    title: "A shared future",
-    planet: "Venus",
-    opening:
-      "A conversation about everyday life together could move a commitment closer than a grand gesture would.",
-    pause:
-      "I sense a difference in pace may become clearer. That could make this a good time to talk about expectations before setting a date.",
-    action:
-      "Ask what the next shared year would look like on an ordinary Tuesday, then compare your answers.",
-    signal: "willingness on both sides to make room for the same future",
-  },
-  {
-    match:
-      /\b(love|romance|heart|us|partner|friend\w*|relationship\w*|feelings?|crush|dating|together|boyfriend|girlfriend|wife|husband)\b/i,
-    title: "A clearer connection",
-    planet: "Venus",
-    opening:
-      "I see a chance for closeness through an honest invitation. How the other person responds could tell you more than another week of guessing.",
-    pause:
-      "This connection may become clearer if you leave space for the other person to initiate. Notice who carries the effort.",
-    action:
-      "Say what you’d like in one sentence and ask how it feels to them. Let their words and actions answer for them.",
-    signal: "a small promise made freely and kept without prompting",
-  },
-  {
-    match: /\b(promot\w*|raise|recognition|advance\w*|leadership)\b/i,
-    title: "Room to rise",
-    planet: "Midheaven",
-    opening:
-      "A chance to take the lead may come before a change in title. Making one visible contribution could open a useful conversation about advancement.",
-    pause:
-      "You may be offered more responsibility before recognition catches up. I’d ask for clarity before taking on extra work.",
-    action:
-      "Bring a concrete result to your next check-in. Ask who decides the next step, what counts, and when they will review it.",
-    signal: "a decision maker naming both the criteria and a review date",
-  },
-  {
-    match: /\b(business|company|startup|venture|launch\w*|entrepreneur\w*|freelanc\w*)\b/i,
-    title: "A small beginning",
-    planet: "Mars",
-    opening:
-      "An early customer or collaborator could change the direction of your idea. A modest trial may attract more interest than a polished pitch.",
-    pause:
-      "Your first version may need to get smaller before it can grow. A delay could reveal which part people actually want.",
-    action:
-      "Show one working example to someone who would use it. Ask them to try it without explaining it first.",
-    signal: "someone asking when they can use it again",
-  },
-  {
-    match:
-      /\b(quit\w*|resign\w*|leave my job|switch\w*|chang(?:e|ing) (?:my )?(?:job|career)\w*)\b/i,
-    title: "A change of direction",
-    planet: "Midheaven",
-    opening:
-      "I’d lean toward exploring a different role. A conversation outside your workplace could reveal a path you hadn’t considered.",
-    pause:
-      "The urge to leave may be strongest around one part of the job. Testing an alternative could clarify whether the whole role needs to change.",
-    action:
-      "Speak with someone doing the work you’re drawn to. Ask about a difficult week as well as a good one before making a commitment.",
-    signal: "an alternative that still appeals after you learn its tradeoffs",
-  },
-  {
-    match:
-      /\b(career|job\w*|work\w*|hir\w*|position|offer|role|interview\w*|profession\w*|employ\w*|application\w*|boss)\b/i,
-    title: "An opening at work",
-    planet: "Midheaven",
-    opening:
-      "I’d watch for a lead through someone who already knows your work. A specific introduction could move things forward faster than another cold application.",
-    pause:
-      "An opportunity may develop in stages. A second conversation or a request for a sample could come before a firm offer.",
-    action:
-      "Choose one role you want and send a short example of relevant work to someone who can open a conversation.",
-    signal: "a specific next meeting or a request to discuss the role in detail",
-  },
-  {
-    match: /\b(money|income|wealth\w*|rich|financ\w*|savings?|debt|earn\w*|abundance|pay)\b/i,
-    title: "A steadier foundation",
-    planet: "Saturn",
-    opening:
-      "More breathing room may come through something you already do well. A conversation about the value of your time could reveal an overlooked opportunity.",
-    pause:
-      "A recurring commitment may be taking more than it gives. Seeing the pattern clearly could bring a sense of control back.",
-    action:
-      "Write down which commitments leave you feeling secure and which you keep out of habit. Take one question to a qualified adviser if a financial decision is involved.",
-    signal: "a change you could repeat comfortably even in a difficult month",
-  },
-  {
-    match: /\b(move|moving|relocat\w*|home|house|city|abroad|travel\w*|country)\b/i,
-    title: "A different horizon",
-    planet: "Moon",
-    opening:
-      "A change of setting could suit you. Your strongest clue may come from imagining a routine day there after the excitement wears off.",
-    pause:
-      "I’d expect the practical side of a move to need a second look. A short visit could answer something a longer search online won’t.",
-    action:
-      "Test an ordinary day in the place you’re considering, including travel time and who you could call nearby.",
-    signal: "a sense of ease with the daily routine as well as the scenery",
-  },
-  {
-    match: /\b(family|parent\w*|mother|father|mom|dad|sibling|brother|sister|child\w*)\b/i,
-    title: "A gentler conversation",
-    planet: "Moon",
-    opening:
-      "A family conversation could soften when one person finally asks for something small and specific.",
-    pause:
-      "An old family role may surface again. You may find more peace by changing your part in the exchange first.",
-    action: "Choose one practical request you can make without revisiting the entire history.",
-    signal: "a response that respects your limit without asking you to defend it again",
-  },
-  {
-    match:
-      /\b(art\w*|writ\w*|creat\w*|music\w*|project\w*|stud\w*|school|learn\w*|college|exam\w*)\b/i,
-    title: "Something taking shape",
-    planet: "Mercury",
-    opening:
-      "A small piece of work shared early could bring the feedback or encouragement that gets you moving again.",
-    pause:
-      "Your next breakthrough may follow a quieter stretch of practice. One unfinished piece deserves your attention before you start another.",
-    action:
-      "Set aside twenty minutes for the hardest small part. Show someone the result and ask one precise question.",
-    signal: "a clear improvement you can reproduce the following day",
-  },
-  {
-    match: /\b(yes or no|choose|choosing|choice|decide|decision|or should i|options?|between)\b/i,
-    title: "A choice becoming clear",
-    planet: "Mercury",
-    opening:
-      "The option that gives you room to learn looks promising, especially if you can try it without closing the other door.",
-    pause:
-      "I’d hold off on a final answer until you can name the cost of each option. One of them may look less urgent once you do.",
-    action:
-      "Spend a day imagining you chose each path. Write down the first concrete thing you would have to do and who else would be affected.",
-    signal: "a choice you can explain without needing anyone else to approve",
-  },
-  {
-    match: /\b(he|she|they|him|her)\b/i,
-    title: "Reading the signs",
-    planet: "Venus",
-    opening:
-      "An honest question could bring a change in the way you relate to each other. Their response will tell you more than a guess about their feelings.",
-    pause:
-      "I’d give this person room to show you where they stand. A quiet spell alone tells you very little about what they intend.",
-    action:
-      "Choose one thing you have noticed and ask them about it without suggesting what the answer should be.",
-    signal: "a clear answer backed by consistent behavior",
-  },
-  {
-    match: /.*/,
-    title: "A turning point",
-    planet: "Sun",
-    opening:
-      "I’d expect an opening through a small choice you can make soon. A conversation or invitation may bring one possibility closer than the others.",
-    pause:
-      "A path may become clearer as you let one obligation fall away. I’d see a pause as a chance to find out which choice still matters.",
-    action:
-      "Write down the two outcomes you’re weighing. Give the one you keep returning to a small, reversible trial.",
-    signal: "a choice that still feels right after you have tried the everyday work it involves",
-  },
+// Topic determines where to look in the same spread. The answer itself
+// comes from that part of the draw, never from the birth profile.
+type Topic = [string, RegExp, number, number, string, string, string, string];
+const topics: Topic[] = [
+  [
+    "reach",
+    /\b(should i|do i|can i|shall i|if i)\b.*\b(text|call|ask|tell|reach out|message|contact|apologize|talk|say|approach|write)\b/i,
+    3,
+    7,
+    "I’d reach out once, gently. A small invitation looks more promising than a long explanation.",
+    "I’d keep it light. A simple hello gives the other person room to answer freely.",
+    "I’d give it space for now, especially if you’ve already tried to get in touch.",
+    "If contact is welcome, try “I’ve been thinking of you. Would you like to catch up?”",
+  ],
+  [
+    "other",
+    /\b(cheat\w*|someone else|somebody else|affair\w*|seeing (?:another|someone)|unfaithful|other (woman|man))\b/i,
+    3,
+    5,
+    "I can’t tell you whether there’s someone else. There’s room here for a frank conversation about what you each expect.",
+    "I’d keep that question open. The uncertainty looks real, but the cards can’t tell us whether there’s another person.",
+    "I can see why this feels unsettled. I wouldn’t take the strain I see here as evidence of another relationship.",
+    "Ask about the change you’ve noticed and give them room to explain it.",
+  ],
+  [
+    "return",
+    /\b(back together|come back|coming back|return(?:s|ed|ing)?|reconnect\w*|reconcil\w*|another chance|try again|make up|work out between|rekindle\w*)\b/i,
+    2,
+    8,
+    "I’d lean toward a chance to reconnect. A conversation looks more likely than an immediate reunion.",
+    "I see room for a return, though the old difficulty could come back with it.",
+    "I wouldn’t put your life on hold for a reunion. The same obstacle still seems to be in the way.",
+    "Watch for a change in how the old disagreement gets handled.",
+  ],
+  [
+    "reply",
+    /\b(repl(?:y|ies|ied)|respond\w*|text (?:me )?back|heard back|write back)\b/i,
+    4,
+    7,
+    "I’d lean toward a reply, probably a brief one that leaves you to decide whether to keep talking.",
+    "I’d allow for a delay. You might get an acknowledgment before you get a real answer.",
+    "I wouldn’t count on a reply just yet. I’d let the last message stand.",
+    "You’ve already opened the door. Give them a chance to take the next step.",
+  ],
+  [
+    "contact",
+    /\b(text\w*|call\w*|hear from|reach\w* out|contact\w*|talk\w*|messag\w*|reply|respond\w*|speak\w*|get in touch)\b/i,
+    4,
+    7,
+    "I think you might hear from them. I’d expect a short message first, perhaps about something ordinary.",
+    "I’d expect a hesitant exchange. A brief reply may come before a fuller conversation.",
+    "I wouldn’t count on a message soon. I’d make your plans without waiting by the phone.",
+    "I’d pay attention to whether that first hello turns into a plan to meet.",
+  ],
+
+  [
+    "distance",
+    /\b(distan\w*|silent|silence|quiet|ghost\w*|cold|withdraw\w*|pull\w* away|avoid\w*|block(?:ed|ing)?|ignor\w*|space|disappear\w*)\b/i,
+    3,
+    4,
+    "I’d read the distance as a pause that could soften. There may be room for a calmer conversation.",
+    "It looks like a gap between what someone can handle and what they can say. Silence alone can’t tell us why.",
+    "I’d take the withdrawal seriously and give it space. Pressing for reassurance could make this harder.",
+    "If contact is welcome, ask what pace feels comfortable and see whether the answer matches what happens.",
+  ],
+  [
+    "commitment",
+    /\b(marr\w*|commit\w*|wedding|propos\w*|long.term|serious|future together|engag\w*|settle down)\b/i,
+    5,
+    8,
+    "I see potential for a lasting commitment if everyday responsibilities are shared.",
+    "I see affection and commitment moving at different speeds. I’d have the practical conversation first.",
+    "I’d be cautious about expecting a commitment right now. The next step looks unsettled.",
+    "Listen for a plan that makes room for both people’s needs.",
+  ],
+  [
+    "newlove",
+    /\b(find love|meet (someone|my soulmate|a partner)|single|new love|soul ?mate|dating)\b/i,
+    3,
+    7,
+    "I’d make room for a new connection. A casual invitation could grow into something more personal.",
+    "I’d expect a slow beginning, with interest building over more than one meeting.",
+    "I’d give a new romance time. There’s a pattern here that may still need to settle.",
+    "Notice who makes a second plan without needing to be chased.",
+  ],
+
+  [
+    "compatibility",
+    /\b(compatible|compatibility|the one|meant (?:to be|for each other)|right (?:one |person )?for me|good match|good for me)\b/i,
+    3,
+    8,
+    "I think there’s something worth exploring here. I’d be most encouraged if you feel free to be yourself around them.",
+    "I see a connection, though I’d want to see how the two of you handle different needs before calling it a good fit.",
+    "I’d be careful about how much you’re having to adjust to make this work. A good fit needs room for both of you.",
+    "Think back to the last time you disagreed. Did you feel heard afterward?",
+  ],
+  [
+    "feelings",
+    /\b(lov\w*|likes? me|regret\w*|feel\w*|miss\w*|think\w* (of|about) (me|us)|want (from|with) me|meant to be|into me|attract\w*|romance|crush|care|cares|caring|want me|interested in me|relationship\w*|between us|together|heart)\b/i,
+    3,
+    6,
+    "I see some warmth between you. I’d expect it to show up in small efforts to stay close.",
+    "I see mixed signals. There’s a pull toward closeness, but I’d hesitate to call it mutual just yet.",
+    "I’d be careful about assuming the feeling is mutual. I see more distance than readiness to meet halfway.",
+    "Notice whether care shows up without you always having to ask for it.",
+  ],
+  [
+    "trust",
+    /\b(trust\w*|hid\w*|lying|honest\w*|secret\w*|truth|intention\w*|motive\w*|faithful)\b/i,
+    3,
+    5,
+    "I’d offer a little trust and let consistency earn the rest.",
+    "I’d leave the question open. A vague answer is worth asking about directly.",
+    "I’d slow down before relying on a promise. The cards can’t prove dishonesty.",
+    "Compare one specific promise with what actually happens.",
+  ],
+  [
+    "work",
+    /\b(career|job\w*|promot\w*|office|work|workplace|business|role|raise|boss|hiring|hire\w*|offer|interview\w*|company|client|employment|project)\b/i,
+    5,
+    7,
+    "I see an opening at work. A specific conversation about responsibility could move things forward.",
+    "I’d expect another conversation or a delay before a firm decision at work.",
+    "I’d keep other options open. I see some resistance around the opportunity at work.",
+    "A date for the next step would carry more weight than general encouragement.",
+  ],
+  [
+    "money",
+    /\b(money|financ\w*|rich|income|debt|savings?|wealth|pay|earn\w*)\b/i,
+    4,
+    8,
+    "There may be room to feel steadier about money through a small repeatable change.",
+    "I’d expect the feeling of stability to build gradually. The practical details still matter.",
+    "I’d be wary of building plans around an uncertain windfall.",
+    "For a decision involving money, check the numbers with someone qualified.",
+  ],
+  [
+    "family",
+    /\b(family|parents?|son|daughter|children|child|mom|dad|mother|father|brother|sister|sibling|friend\w*)\b/i,
+    1,
+    5,
+    "I see a chance to soften an old misunderstanding with a small gesture.",
+    "I’d expect this bond to improve in small steps. There’s an old role here that may be hard to leave behind.",
+    "I’d protect a little space around this relationship. Taking on more of the strain may keep the old pattern going.",
+    "Try one request that doesn’t require settling the whole history.",
+  ],
+  [
+    "move",
+    /\b(mov(?:e|ing)(?! (?:on|forward))|house|home|travel\w*|relocat\w*|abroad|city|country)\b/i,
+    4,
+    7,
+    "A change of setting looks promising if the everyday routine works too.",
+    "I’d explore the move a little further before committing to it.",
+    "I’d give the practical obstacles more attention before making a move.",
+    "Imagine the first ordinary week there and see which part is hardest to picture.",
+  ],
+  [
+    "leave",
+    /\b(leave|end it|breakup|divorc\w*|walk away|break up|move on|let go|give up|stop trying|wait|stay|quit)\b/i,
+    5,
+    8,
+    "I’d give this one more honest conversation if it feels safe and welcome.",
+    "I’d set a limit on how long you’re willing to keep waiting for a change.",
+    "I’d lean toward stepping back. You don’t have to keep carrying this alone.",
+    "Decide what change would make staying worthwhile for you.",
+  ],
+  [
+    "conflict",
+    /\b(fight\w*|argu\w*|angry|mad at|upset|resent\w*|forgiv\w*|hurt|apolog\w*|conflict|falling out)\b/i,
+    1,
+    7,
+    "I see a chance to clear the air. It may start with someone owning one small part of what went wrong.",
+    "It feels as though the hurt needs to be acknowledged before either of you can put this behind you.",
+    "I’d let the argument cool. Trying to settle it all at once could leave you both defending the same positions.",
+    "If talking feels safe, start with the moment that hurt and leave the rest of the history for later.",
+  ],
+  [
+    "condition",
+    /\b(going on|happening|right now|currently|at the moment|doing|struggl\w*|happy|happier|happiness|unhappy|okay|doing well|through|going through)\b/i,
+    4,
+    5,
+    "I see a bit of breathing room opening up. Something that took effort may finally be starting to move.",
+    "I see a decision taking shape under the surface. There may be more to sort out than is visible yet.",
+    "I’d read this as a demanding stretch. Even a small decision may be taking more energy than usual.",
+    "Notice what gets put off when another demand appears.",
+  ],
+  [
+    "progress",
+    /\b(chang\w*|improve\w*|what(?:’s|'s| is) next|get better|work out|ahead|future|going to happen|come of)\b/i,
+    4,
+    8,
+    "I think the next development could give you a chance to do things differently. I’d take it one step at a time.",
+    "I’d expect some back and forth. One encouraging moment may come before there’s a lasting change.",
+    "I’d expect the old pattern to repeat once more unless someone makes a different choice.",
+    "Look for the first time the same situation gets a different response.",
+  ],
+  [
+    "choice",
+    /\b(should|decid\w*|choice|choose|better|worth|good idea|right time|right path|best|option|or)\b/i,
+    5,
+    6,
+    "I’d lean toward trying it on a small scale. You’ll learn more from the first step than from another round of weighing it up.",
+    "I’d leave yourself a way back. One more piece of information could change the decision.",
+    "I’d pause before making a commitment. The pressure to decide could be drowning out a useful doubt.",
+    "Start with the smallest step you could undo.",
+  ],
+  [
+    "general",
+    /.*/,
+    5,
+    8,
+    "I’d expect movement, especially if someone takes the first small step.",
+    "I’d expect a gradual shift. One part of this still needs a clearer answer.",
+    "I’d allow for a setback or a change of direction before this comes together.",
+    "Watch what changes when the next opportunity to act actually arrives.",
+  ],
 ];
 
-const paths: Record<number, string> = {
-  1: "making the first move",
-  2: "listening for what both sides need",
-  3: "giving a feeling a voice",
-  4: "turning a promise into a plan",
-  5: "trying a different way",
-  6: "caring for others without taking over",
-  7: "asking the question others miss",
-  8: "taking responsibility for a decision",
-  9: "letting an old story end",
-  11: "trusting an impression enough to test it",
-  22: "building a lasting structure",
-  33: "teaching through your example",
+// These are editorial associations for the local reading. A single
+// tradition cannot add a tendency on its own or change a tarot answer.
+type Temper = "direct" | "steady" | "sensitive" | "curious";
+const temperByElement: Record<string, Temper> = {
+  wood: "curious",
+  fire: "direct",
+  water: "sensitive",
+  metal: "steady",
+  earth: "steady",
 };
-const phase: Record<string, string> = {
-  wood: "growth through small experiments",
-  fire: "letting yourself be seen",
-  earth: "steady routines",
-  metal: "clear limits",
-  water: "patience and a willingness to adapt",
+const byPlanet: Record<string, Temper> = {
+  Mars: "direct",
+  Sun: "direct",
+  Mercury: "curious",
+  Jupiter: "curious",
+  Saturn: "steady",
+  Moon: "sensitive",
+  Venus: "sensitive",
 };
-const signs: Record<string, string> = {
-  Aries: "direct action",
-  Taurus: "a pace you can sustain",
-  Gemini: "asking a second question",
-  Cancer: "emotional safety",
-  Leo: "being seen for your own contribution",
-  Virgo: "careful preparation",
-  Libra: "a fair exchange",
-  Scorpio: "the truth beneath a first impression",
-  Sagittarius: "room to explore",
-  Capricorn: "a tangible commitment",
-  Aquarius: "independence",
-  Pisces: "imagination and empathy",
+const traits: Record<Temper, [string, string]> = {
+  direct: ["act on a feeling quickly", "a willingness to make the first move"],
+  steady: ["look for consistency before taking a risk", "a need to see something dependable first"],
+  sensitive: ["pick up on the smallest shift in tone", "a sensitivity to the way things are said"],
+  curious: [
+    "test an idea before committing to it",
+    "a preference for trying things a step at a time",
+  ],
 };
-const angles: Record<string, string> = {
-  Ascendant: "how you show up",
-  Midheaven: "the role you want to play",
-  Descendant: "what others bring to the exchange",
-  "Imum Coeli": "what makes you feel at home",
+function supportingDetail(person: Person, topic: string, score: number) {
+  const c = person.chart;
+  if (!c || Math.abs(score) < 2) return "";
+  const n = c.nameNumbers.soul ?? c.path;
+  const tone = c.dream.tone;
+  const hints: (Temper | undefined)[] = [
+    [1, 3, 8].includes(n)
+      ? "direct"
+      : [2, 6, 9, 11].includes(n)
+        ? "sensitive"
+        : [5, 7].includes(n)
+          ? "curious"
+          : "steady",
+    temperByElement[c.ki[0].phase],
+    [1, 3, 5, 10].includes(tone)
+      ? "direct"
+      : [2, 7, 11].includes(tone)
+        ? "sensitive"
+        : [4, 8, 12].includes(tone)
+          ? "steady"
+          : "curious",
+  ];
+  if (c.natal) {
+    const sign = c.natal.signs[topic === "work" ? "Midheaven" : "Moon"];
+    if (sign)
+      hints.push(
+        ["Taurus", "Virgo", "Capricorn"].includes(sign)
+          ? "steady"
+          : ["Aries", "Leo", "Sagittarius"].includes(sign)
+            ? "direct"
+            : ["Gemini", "Libra", "Aquarius"].includes(sign)
+              ? "curious"
+              : "sensitive",
+      );
+    hints.push(temperByElement[c.natal.bazi.element.toLowerCase()]);
+    if (c.natal.nearest.close) hints.push(byPlanet[c.natal.nearest.planet]);
+  }
+  const modes: Temper[] = score > 0 ? ["direct", "curious"] : ["steady", "sensitive"];
+  const fit = modes.find((mode) => hints.filter((m) => m === mode).length >= 2);
+  if (!fit) return "";
+  return person.self
+    ? "That fits a tendency I’d also read in your birth details. You may " + traits[fit][0] + "."
+    : person.name +
+        "’s birth details echo that for me. I’d read " +
+        traits[fit][1] +
+        " there, too.";
+}
+function sum(cards: Card[], indexes: number[]) {
+  return indexes.reduce((n, i) => n + signal(cards[i]!).direction, 0);
+}
+const suits = {
+  cups: "how much affection is actually being shown",
+  swords: "a conversation that needs to happen",
+  pentacles: "the practical demands of everyday life",
+  wands: "an urge to get something moving",
 };
-const planets: Record<string, string> = {
-  Sun: "identity",
-  Moon: "emotional needs",
-  Mercury: "words",
-  Venus: "values",
-  Mars: "initiative",
-  Jupiter: "possibility",
-  Saturn: "boundaries",
-  Uranus: "freedom",
-  Neptune: "ideals",
-  Pluto: "power",
-};
-const tones = [
-  "choose a single intention",
-  "notice two opposing needs",
-  "ask for help",
-  "set a limit",
-  "use a strength you already have",
-  "make the effort repeatable",
-  "listen before answering",
-  "act in line with your values",
-  "decide what deserves attention",
-  "make the idea tangible",
-  "let one expectation go",
-  "compare notes with someone you trust",
-  "allow an ending",
-];
-export function day(stamp: string) {
-  return new Date(stamp).toLocaleDateString("en-US", {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  });
+export function firstLook(person: Person, cards: Card[]): Passage {
+  const center = cards[4]!,
+    inside = cards[3]!,
+    outer = cards[5]!;
+  const who = person.self ? "you" : person.name;
+  const first = "The first thing I pick up around " + who + " is " + signal(center).image + ".";
+  const majority = Object.entries(suits).find(
+    ([suit]) => cards.filter((c) => c.suit === suit).length >= 4,
+  );
+  const pivot = signal(inside).direction === signal(center).direction ? outer : inside;
+  const through = signal(center).direction * signal(pivot).direction < 0;
+  const present = sum(cards, [3, 4, 5]),
+    past = sum(cards, [0, 1, 2]);
+  const second =
+    "It’s the way " +
+    named(pivot) +
+    " sits beside " +
+    named(center) +
+    ". There’s " +
+    signal(pivot).image +
+    " here too.";
+  const third = majority
+    ? "With so many " +
+      majority[0][0]!.toUpperCase() +
+      majority[0].slice(1) +
+      ", I’d pay attention to " +
+      majority[1] +
+      "."
+    : through
+      ? "I wonder if what’s showing on the surface is quite different from what’s going on underneath."
+      : past < present
+        ? "It feels like there’s finally a little more room to breathe."
+        : past > present
+          ? "I get the sense that something has become harder to manage lately."
+          : "This feels like something that’s been building for a while.";
+  return {
+    topic: "opening",
+    lines: [first, second + " " + third],
+    focus: [4, pivot === outer ? 5 : 3],
+  };
 }
 
-export function interpret(question: string, chart: Chart, previous?: string) {
-  const last = situations.at(-1)!;
-  const direct = situations.find((s) => s.match.test(question))!;
-  const s = direct === last && previous ? situations.find((v) => v.match.test(previous))! : direct;
-  const { natal, ki, year, quarter, path, dream } = chart;
-  const sign = natal?.signs[s.planet];
-  const element = natal?.bazi.element.toLowerCase();
-  const near = natal?.nearest;
-  const emphasis = near?.close
-    ? " " +
-      near.planet +
-      " near your " +
-      near.angle +
-      " brings " +
-      planets[near.planet] +
-      " into focus, especially in " +
-      angles[near.angle] +
+function explain(left: Card, right: Card, clarify: boolean) {
+  const x = signal(left),
+    y = signal(right);
+  const pair = named(left) + " and " + named(right);
+  if (clarify)
+    return (
+      "I keep coming back to " +
+      pair +
+      ". I see " +
+      x.image +
+      " earlier on, and now there’s " +
+      y.image +
       "."
-    : "";
-  // A personal year supplies the tempo. The remaining traditions can reinforce or temper it.
-  const forward = [1, 3, 5, 8, 11].includes(year);
-  const active = ki[0].phase === "wood" || ki[0].phase === "fire";
-  const affinity = element === ki[0].phase;
-  const pacing =
-    active === forward
-      ? active
-        ? "Both invite you to reach out."
-        : "Both suggest giving things time."
-      : active
-        ? "You may want movement sooner than events allow."
-        : "You may need a little space even as an opportunity opens.";
-  const bazi = element
-    ? affinity
-      ? "Your BaZi Day Master echoes this emphasis on " + phase[element] + "."
-      : "Your BaZi Day Master adds a second need, " + phase[element] + "."
-    : "";
-  const sky = sign
-    ? "With your " +
-      s.planet +
-      " in " +
-      sign +
-      ", I’d make room for " +
-      signs[sign] +
-      "." +
-      emphasis
-    : "";
-  const rhythm =
-    "Your Personal Year " +
-    year +
-    " suggests " +
-    paths[year] +
-    ", while your " +
-    ki[0].phase +
-    " star in Nine Star Ki favors " +
-    phase[ki[0].phase] +
-    ". " +
-    pacing;
-  const contact = natal?.contacts[s.planet];
-  const transit = contact
-    ? "The next time the Moon reaches the longitude of your natal " +
-      s.planet +
-      " is " +
-      day(contact) +
-      ". I’d use that date as a check-in."
-    : "";
-  const horizon = contact
-    ? "Around " + day(contact) + ", as the Moon crosses your natal " + s.planet
-    : "By the next " + quarter.phase + " on " + day(quarter.at);
+    );
+  if (x.direction * y.direction < 0)
+    return (
+      "There’s a push and pull between " +
+      pair +
+      ". I see " +
+      x.image +
+      ", but also " +
+      y.image +
+      "."
+    );
+  if (x.direction === y.direction)
+    return (
+      "For me, " + pair + " point the same way. I see " + x.image + " alongside " + y.image + "."
+    );
+  return (
+    "It’s the shift between " +
+    pair +
+    " that catches my eye. The spread moves from " +
+    x.image +
+    " toward " +
+    y.image +
+    "."
+  );
+}
+
+function timeHint(person: Person, topic: string) {
+  const c = person.chart;
+  if (!c) return "";
+  const point =
+    topic === "work"
+      ? "Midheaven"
+      : topic === "contact" || topic === "reply"
+        ? "Mercury"
+        : topic === "feelings" || topic === "return"
+          ? "Venus"
+          : "Moon";
+  const at = new Date(c.natal?.contacts[point] ?? c.quarter.at);
+  if (at.getTime() <= Date.now()) return "";
+  const day = at.toLocaleDateString("en-US", { month: "long", day: "numeric" });
+  return (
+    "I’d use " +
+    day +
+    " as a moment to check in with yourself. That’s a lunar marker, so I’d keep the timing open."
+  );
+}
+
+export function answer(sitting: Sitting, question: string, privateClaim = false): Passage {
+  const {
+    person,
+    deal: { cards },
+    turns,
+  } = sitting;
+  const previous = turns.at(-1)!;
+  const last = topics.find((t) => t[0] === previous.topic);
+  const found = topics.find((t) => t[1].test(question))!;
   const timing =
-    horizon +
-    ", look for " +
-    s.signal +
-    ". If that’s missing, give yourself permission to change direction.";
-  const lead = forward ? s.opening : s.pause;
-  const alternative = forward ? s.pause : s.opening;
-  const prompt =
-    "Your " + dream.title + " Dreamspell signature invites you to " + tones[dream.tone - 1] + ".";
-  const personal =
-    chart.nameNumbers.soul && s.planet === "Venus"
-      ? "Your Soul Urge " +
-        chart.nameNumbers.soul +
-        " suggests a pull toward " +
-        paths[chart.nameNumbers.soul] +
-        "."
-      : "Your Life Path " + path + " favors " + paths[path] + ".";
-  const pair = element
-    ? affinity
-      ? "Your " + element + " star and BaZi Day Master both favor " + phase[element] + "."
-      : "Your Nine Star Ki suggests " +
-        phase[ki[0].phase] +
-        ". Your BaZi Day Master brings in " +
-        phase[element] +
-        "."
-    : "";
-  const detail = natal ? [personal, sky].join(" ") : [personal, rhythm].join(" ");
-  const approach = pair ? pair + " " + prompt : prompt;
-  const when = /\b(when|timing|soon|how long|what day|what date)\b/i.test(question);
-  const why = /\b(why|explain|meaning|tell me more)\b/i.test(question);
-  const how = /\b(how|what (?:should|can|could) i|first step|what next)\b/i.test(question);
-  const alternate = /\b(other|instead|else|alternative|what if|risk\w*|watch out|opposite)\b/i.test(
+    /\b(when|how (long|soon)|timing|what (date|month)|this (week|year|month)|soon)\b/i.test(
+      question,
+    );
+  const why = /\b(why|explain|how come|makes you|say that|tell me more|elaborate)\b/i.test(
     question,
   );
-  const same =
-    previous && previous !== question && situations.find((v) => v.match.test(previous)) === s;
-  let ordered = when
-    ? [timing, lead, detail, approach, s.action]
-    : why
-      ? [detail, rhythm, bazi, prompt, lead]
-      : how
-        ? [s.action, detail, lead, approach, timing]
-        : [lead, detail, approach, s.action, timing];
-  if (same) {
-    const check = "Before you decide, ask yourself whether you have seen " + s.signal + ".";
-    const checkpoint =
-      "The next " +
-      quarter.phase +
-      " falls on " +
-      day(quarter.at) +
-      ". Use it to write down what you actually observed.";
-    if (when) ordered = [checkpoint, transit, check];
-    else if (why) ordered = [rhythm, bazi, sky, check];
-    else if (how && !alternate)
-      ordered = [
-        s.action,
-        checkpoint,
-        "While you wait, try to " + tones[dream.tone - 1] + ". " + check,
-      ];
-    else ordered = ["There’s another way this could unfold. " + alternative, rhythm, check];
+  const advice =
+    /\b(what (should|can|do|could) i (do|say)|next step|advice|how (do|can|should) i|what would you do)\b/i.test(
+      question,
+    );
+  const follow =
+    last &&
+    (found[0] === "general" ||
+      ((why || timing || advice) && ["choice", "progress"].includes(found[0])));
+  const [topic, , a, b, yes, maybe, no, step] = follow ? last : found;
+  const score = 2 * sum(cards, [a, b]) + sum(cards, topic === "condition" ? [3, 4, 5] : [6, 7, 8]);
+  const direction = score >= 2 ? yes : score <= -2 ? no : maybe;
+  const clarify = !!follow && why;
+  const [i, j] = clarify
+    ? ([1, 4] as const)
+    : timing && follow
+      ? ([6, 8] as const)
+      : advice && follow
+        ? ([5, 8] as const)
+        : ([a, b] as const);
+  const reason = explain(cards[i]!, cards[j]!, clarify);
+  const contact =
+    topic === "contact" && !person.self && /\b(?:they|he|she|them|him|her)\b/i.test(question);
+  const direct = contact
+    ? score >= 2
+      ? "I think you might hear from " +
+        person.name +
+        ". I’d expect a short exchange at first, perhaps about something ordinary."
+      : score <= -2
+        ? "I wouldn’t count on hearing from " +
+          person.name +
+          " soon. I’d make your plans without waiting by the phone."
+        : "I see a little hesitation around " +
+          person.name +
+          ". A brief hello looks more likely than a long conversation right away."
+    : direction;
+  const lines = [direct, reason];
+  if (topic === "other") {
+    lines.push(step);
+  } else if (privateClaim) {
+    lines[0] =
+      "I can’t see into someone else’s thoughts. " +
+      (topic === "general"
+        ? "I’d look at what happens the next time you ask a direct question."
+        : direction);
+    lines.push(step);
+  } else if (timing) {
+    if (follow) {
+      lines[0] =
+        score >= 2
+          ? "I’d watch for movement fairly soon. I’m more confident about the order of things than the date."
+          : "I’d allow for a pause first. I don’t see a clear date in these cards.";
+      lines[1] =
+        "Looking across the last row, " +
+        named(cards[i]!) +
+        " and " +
+        named(cards[j]!) +
+        " suggest " +
+        signal(cards[i]!).image +
+        " before " +
+        signal(cards[j]!).image +
+        ".";
+    }
+    lines.push(timeHint(person, topic) || step);
+  } else if (clarify) {
+    lines[0] =
+      score >= 2
+        ? "What gives me hope is where this changes."
+        : score <= -2
+          ? "What makes me hesitate is how much of the old difficulty is still here."
+          : "I’m hesitating because I can still see this going two ways.";
+    lines.push(step);
+  } else if (advice || topic === "reach") {
+    lines[0] = advice ? step : direction;
+    if (!follow || !advice) lines.push(advice ? direction : step);
+  } else {
+    const supportive = turns.some((t) => t.lines.some((l) => l.includes("birth details")))
+      ? ""
+      : supportingDetail(person, topic, score);
+    if (supportive) lines.push(supportive);
+    else if (topic === "general" || topic === "trust" || topic === "feelings") lines.push(step);
   }
-  return {
-    title: same
-      ? when
-        ? "A time to check in"
-        : why
-          ? "Behind the reading"
-          : how && !alternate
-            ? "Your next step"
-            : "Another possibility"
-      : s.title,
-    paragraphs: [...new Set(ordered.filter(Boolean))],
-    rhythm,
-    bazi,
-    prompt,
-    sky,
-    transit,
-  };
+  return { question, topic, lines, focus: [i, j] };
 }
